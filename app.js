@@ -9,8 +9,10 @@ class SpeedReader {
         this.pdfInput = document.getElementById('pdfInput');
         this.pdfFileName = document.getElementById('pdfFileName');
         this.startBtn = document.getElementById('startBtn');
+        this.resumeBookmarkBtn = document.getElementById('resumeBookmarkBtn');
         this.clearBtn = document.getElementById('clearBtn');
         this.wordCountDisplay = document.getElementById('wordCount');
+        this.startWordInput = document.getElementById('startWordInput');
         
         // Reading display elements
         this.wordBefore = document.getElementById('wordBefore');
@@ -28,11 +30,14 @@ class SpeedReader {
         this.backFiveSecondsBtn = document.getElementById('backFiveSecondsBtn');
         this.playPauseBtn = document.getElementById('playPauseBtn');
         this.resetBtn = document.getElementById('resetBtn');
+        this.bookmarkBtn = document.getElementById('bookmarkBtn');
         this.takeQuizBtn = document.getElementById('takeQuizBtn');
         this.exitBtn = document.getElementById('exitBtn');
         this.progressText = document.getElementById('progressText');
         this.playIcon = document.querySelector('.play-icon');
         this.pauseIcon = document.querySelector('.pause-icon');
+        this.jumpToWordInput = document.getElementById('jumpToWordInput');
+        this.jumpToWordBtn = document.getElementById('jumpToWordBtn');
         
         // Quiz views and elements
         this.quizSetupView = document.getElementById('quizSetupView');
@@ -75,6 +80,8 @@ class SpeedReader {
         this.wpm = 300;
         this.focalPointRatio = 0.33;
         this.originalText = '';
+        this.bookmarkedPosition = null;
+        this.bookmarkedText = '';
         
         // Quiz state
         this.quizQuestions = [];
@@ -109,6 +116,7 @@ class SpeedReader {
     initializeEventListeners() {
         // Input view listeners
         this.startBtn.addEventListener('click', () => this.startReading());
+        this.resumeBookmarkBtn.addEventListener('click', () => this.resumeFromBookmark());
         this.clearBtn.addEventListener('click', () => this.clearText());
         this.textInput.addEventListener('input', () => this.updateWordCount());
         this.pdfInput.addEventListener('change', (e) => this.handlePdfUpload(e));
@@ -122,8 +130,18 @@ class SpeedReader {
         this.backFiveSecondsBtn.addEventListener('click', () => this.backFiveSeconds());
         this.playPauseBtn.addEventListener('click', () => this.togglePlayPause());
         this.resetBtn.addEventListener('click', () => this.resetReading());
+        this.bookmarkBtn.addEventListener('click', () => this.saveBookmark());
         this.takeQuizBtn.addEventListener('click', () => this.showQuizSetup());
         this.exitBtn.addEventListener('click', () => this.exitReading());
+        this.jumpToWordBtn.addEventListener('click', () => this.jumpToWord());
+        
+        // Allow Enter key to submit jump to word
+        this.jumpToWordInput.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                this.jumpToWord();
+            }
+        });
         
         // Quiz setup listeners
         this.generateQuizBtn.addEventListener('click', () => this.generateQuiz());
@@ -139,8 +157,9 @@ class SpeedReader {
         this.retakeQuizBtn.addEventListener('click', () => this.retakeQuiz());
         this.backToReadingBtn.addEventListener('click', () => this.backToReading());
         
-        // Load saved API key
+        // Load saved API key and bookmark
         this.loadApiKey();
+        this.loadBookmark();
         
         // Keyboard shortcuts
         document.addEventListener('keydown', (e) => this.handleKeyPress(e));
@@ -166,6 +185,8 @@ class SpeedReader {
         this.textInput.value = '';
         this.pdfFileName.textContent = '';
         this.pdfInput.value = '';
+        this.startWordInput.value = '';
+        this.clearBookmark();
         this.updateWordCount();
     }
     
@@ -314,7 +335,7 @@ class SpeedReader {
     }
     
     // Playback Control
-    startReading() {
+    startReading(startPosition = null) {
         const text = this.textInput.value.trim();
         if (!text) return;
         
@@ -323,13 +344,29 @@ class SpeedReader {
         
         // Parse text into words
         this.words = this.parseText(text);
-        this.currentWordIndex = 0;
+        
+        // Determine starting position
+        if (startPosition !== null) {
+            // Starting from a specific position (e.g., bookmark)
+            this.currentWordIndex = Math.max(0, Math.min(startPosition, this.words.length - 1));
+        } else {
+            // Check if user entered a start word number
+            const startWordNum = parseInt(this.startWordInput.value);
+            if (!isNaN(startWordNum) && startWordNum >= 1 && startWordNum <= this.words.length) {
+                this.currentWordIndex = startWordNum - 1;
+            } else {
+                this.currentWordIndex = 0;
+            }
+        }
         
         // Switch to reading view
         this.inputView.classList.add('hidden');
         this.readingView.classList.remove('hidden');
         
-        // Display first word and start playback
+        // Clear jump input
+        this.jumpToWordInput.value = '';
+        
+        // Display starting word and start playback
         this.displayWord(this.words[this.currentWordIndex]);
         this.startPlayback();
     }
@@ -436,6 +473,11 @@ class SpeedReader {
                 e.preventDefault();
                 this.backFiveSeconds();
                 break;
+            case 'm':
+            case 'M':
+                e.preventDefault();
+                this.saveBookmark();
+                break;
             case 'ArrowLeft':
                 e.preventDefault();
                 this.previousWord();
@@ -472,6 +514,83 @@ class SpeedReader {
             this.currentWordIndex = newIndex;
             this.displayWord(this.words[this.currentWordIndex]);
         }
+    }
+    
+    // Bookmark Methods
+    
+    saveBookmark() {
+        this.bookmarkedPosition = this.currentWordIndex;
+        this.bookmarkedText = this.originalText;
+        
+        // Save to localStorage for persistence
+        localStorage.setItem('bookmark_position', this.currentWordIndex);
+        localStorage.setItem('bookmark_text', this.originalText);
+        
+        // Show visual feedback
+        this.bookmarkBtn.style.transform = 'scale(1.3)';
+        setTimeout(() => {
+            this.bookmarkBtn.style.transform = 'scale(1)';
+        }, 200);
+        
+        // Update resume button visibility
+        this.updateResumeButton();
+    }
+    
+    loadBookmark() {
+        const position = localStorage.getItem('bookmark_position');
+        const text = localStorage.getItem('bookmark_text');
+        
+        if (position !== null && text) {
+            this.bookmarkedPosition = parseInt(position);
+            this.bookmarkedText = text;
+            this.updateResumeButton();
+        }
+    }
+    
+    updateResumeButton() {
+        if (this.bookmarkedPosition !== null && this.bookmarkedText) {
+            this.resumeBookmarkBtn.classList.remove('hidden');
+            const wordNum = this.bookmarkedPosition + 1;
+            this.resumeBookmarkBtn.textContent = `Resume from Bookmark (Word ${wordNum})`;
+        } else {
+            this.resumeBookmarkBtn.classList.add('hidden');
+        }
+    }
+    
+    resumeFromBookmark() {
+        if (!this.bookmarkedText || this.bookmarkedPosition === null) return;
+        
+        // Load the bookmarked text
+        this.textInput.value = this.bookmarkedText;
+        this.updateWordCount();
+        
+        // Start reading from bookmarked position
+        this.startReading(this.bookmarkedPosition);
+    }
+    
+    clearBookmark() {
+        this.bookmarkedPosition = null;
+        this.bookmarkedText = '';
+        localStorage.removeItem('bookmark_position');
+        localStorage.removeItem('bookmark_text');
+        this.updateResumeButton();
+    }
+    
+    jumpToWord() {
+        const wordNumber = parseInt(this.jumpToWordInput.value);
+        
+        if (isNaN(wordNumber) || wordNumber < 1 || wordNumber > this.words.length) {
+            this.jumpToWordInput.value = '';
+            return;
+        }
+        
+        // Convert to 0-indexed
+        const wordIndex = wordNumber - 1;
+        
+        this.stopPlayback();
+        this.currentWordIndex = wordIndex;
+        this.displayWord(this.words[this.currentWordIndex]);
+        this.jumpToWordInput.value = '';
     }
     
     // Quiz Methods

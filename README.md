@@ -9,9 +9,12 @@ A minimalist web-based speed reading application with AI-powered comprehension q
 - 📄 PDF text extraction (automatically extracts text from uploaded PDFs)
 - 🎯 Fixed focal point - one letter stays centered while words adjust around it
 - ⚡ Adjustable speed: 100-1000 words per minute
+- 🔖 Bookmarking - save your position and resume later
+- 🎯 Word navigation - start at any word number or jump during reading
+- ⏪ Go back 5 seconds feature
 - 🎨 Three color themes: Dark, Light, and Sepia
 - ⚙️ Configurable focal letter position (first, 1/3, center, 2/3)
-- ⌨️ Keyboard shortcuts (Space, Escape, Arrow keys)
+- ⌨️ Keyboard shortcuts (Space, B, M, Arrow keys, etc.)
 
 ### Comprehension Quizzes
 - 🤖 AI-generated multiple choice questions
@@ -32,14 +35,23 @@ A minimalist web-based speed reading application with AI-powered comprehension q
    - Reading speed (WPM)
    - Color theme
    - Focal letter position
-4. Click **Start Reading**
-5. Use keyboard controls:
+4. (Optional) Enter a starting word number to begin reading from that position
+5. Click **Start Reading** (or **Resume from Bookmark** if you have a saved position)
+6. Use controls and keyboard shortcuts:
    - **Space**: Play/Pause
    - **B**: Go back 5 seconds
+   - **M**: Save bookmark at current position
    - **R**: Reset to beginning
    - **Escape**: Exit reading mode
    - **Arrow Left**: Go back one word (when paused)
    - **Arrow Right**: Go forward one word (when paused)
+7. Use the "Jump to word" panel (top-right) to jump to any word number during reading
+
+### Bookmarking
+
+- **Save Position**: Click 🔖 button or press **M** while reading
+- **Resume Later**: Your bookmark is saved automatically - come back anytime and click "Resume from Bookmark"
+- **Persistent**: Bookmarks are saved in your browser and persist across sessions
 
 ### Taking Quizzes
 

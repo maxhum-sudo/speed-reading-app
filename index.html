@@ -27,8 +27,14 @@
             
             <div class="input-controls">
                 <button id="startBtn" class="btn btn-primary">Start Reading</button>
+                <button id="resumeBookmarkBtn" class="btn btn-secondary hidden">Resume from Bookmark</button>
                 <button id="clearBtn" class="btn btn-secondary">Clear</button>
                 <span id="wordCount" class="word-count">0 words</span>
+            </div>
+
+            <div class="start-position-section">
+                <label for="startWordInput">Start at word number (optional):</label>
+                <input type="number" id="startWordInput" min="1" placeholder="1">
             </div>
 
             <!-- Configuration Panel -->
@@ -186,11 +192,19 @@
                 <span class="pause-icon hidden">⏸</span>
             </button>
             <button id="resetBtn" class="btn btn-control">↻</button>
+            <button id="bookmarkBtn" class="btn btn-control" title="Bookmark current position">🔖</button>
             <button id="takeQuizBtn" class="btn btn-control" title="Take Quiz">📝</button>
             <button id="exitBtn" class="btn btn-control">Exit</button>
             <div class="progress-info">
                 <span id="progressText">0 / 0</span>
             </div>
+        </div>
+        
+        <!-- Jump to Word Panel -->
+        <div class="jump-panel">
+            <label for="jumpToWordInput">Jump to word:</label>
+            <input type="number" id="jumpToWordInput" min="1" placeholder="Word #">
+            <button id="jumpToWordBtn" class="btn btn-small">Go</button>
         </div>
     </div>
 
