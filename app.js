@@ -25,6 +25,7 @@ class SpeedReader {
         this.themeSelect = document.getElementById('themeSelect');
         
         // Reading control elements
+        this.backFiveSecondsBtn = document.getElementById('backFiveSecondsBtn');
         this.playPauseBtn = document.getElementById('playPauseBtn');
         this.resetBtn = document.getElementById('resetBtn');
         this.takeQuizBtn = document.getElementById('takeQuizBtn');
@@ -118,6 +119,7 @@ class SpeedReader {
         this.themeSelect.addEventListener('change', (e) => this.updateTheme(e.target.value));
         
         // Reading control listeners
+        this.backFiveSecondsBtn.addEventListener('click', () => this.backFiveSeconds());
         this.playPauseBtn.addEventListener('click', () => this.togglePlayPause());
         this.resetBtn.addEventListener('click', () => this.resetReading());
         this.takeQuizBtn.addEventListener('click', () => this.showQuizSetup());
@@ -429,6 +431,11 @@ class SpeedReader {
                 e.preventDefault();
                 this.resetReading();
                 break;
+            case 'b':
+            case 'B':
+                e.preventDefault();
+                this.backFiveSeconds();
+                break;
             case 'ArrowLeft':
                 e.preventDefault();
                 this.previousWord();
@@ -446,6 +453,23 @@ class SpeedReader {
         if (this.currentWordIndex > 0) {
             this.stopPlayback();
             this.currentWordIndex--;
+            this.displayWord(this.words[this.currentWordIndex]);
+        }
+    }
+    
+    backFiveSeconds() {
+        // Calculate how many words equal 5 seconds at current WPM
+        // WPM = words per minute, so words per second = WPM / 60
+        // Words in 5 seconds = (WPM / 60) * 5
+        const wordsPerSecond = this.wpm / 60;
+        const wordsToGoBack = Math.round(wordsPerSecond * 5);
+        
+        // Go back that many words, but not below 0
+        const newIndex = Math.max(0, this.currentWordIndex - wordsToGoBack);
+        
+        if (newIndex !== this.currentWordIndex) {
+            this.stopPlayback();
+            this.currentWordIndex = newIndex;
             this.displayWord(this.words[this.currentWordIndex]);
         }
     }

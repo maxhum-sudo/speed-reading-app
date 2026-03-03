@@ -35,9 +35,11 @@ A minimalist web-based speed reading application with AI-powered comprehension q
 4. Click **Start Reading**
 5. Use keyboard controls:
    - **Space**: Play/Pause
-   - **Escape**: Exit reading mode
+   - **B**: Go back 5 seconds
    - **R**: Reset to beginning
-   - **Arrow Left/Right**: Navigate words when paused
+   - **Escape**: Exit reading mode
+   - **Arrow Left**: Go back one word (when paused)
+   - **Arrow Right**: Go forward one word (when paused)
 
 ### Taking Quizzes
 
