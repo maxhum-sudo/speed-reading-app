@@ -129,7 +129,7 @@ class SpeedReader {
         
         // Bookmarks view listeners
         this.viewBookmarksBtn.addEventListener('click', () => this.showBookmarksView());
-        this.backToReadingFromBookmarks.addEventListener('click', () => this.backToReading());
+        this.backToReadingFromBookmarks.addEventListener('click', () => this.backFromBookmarksView());
         this.clearAllBookmarksBtn.addEventListener('click', () => this.clearAllBookmarks());
         
         // Control listeners
@@ -797,7 +797,7 @@ class SpeedReader {
         }
     }
     
-    backToReading() {
+    backFromBookmarksView() {
         this.bookmarksView.classList.add('hidden');
         
         // Go back to reading view if we have words loaded, otherwise input view
