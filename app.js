@@ -548,6 +548,9 @@ class SpeedReader {
     // Bookmark Methods
     
     saveBookmark() {
+        // Pause playback when bookmarking
+        this.stopPlayback();
+        
         this.bookmarkedPosition = this.currentWordIndex;
         this.bookmarkedText = this.originalText;
         

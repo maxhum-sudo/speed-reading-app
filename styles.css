@@ -186,6 +186,18 @@ h1 {
     border-color: var(--btn-primary);
 }
 
+/* Remove spinner arrows from number inputs */
+input[type="number"]::-webkit-inner-spin-button,
+input[type="number"]::-webkit-outer-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+}
+
+input[type="number"] {
+    -moz-appearance: textfield;
+    appearance: textfield;
+}
+
 /* Configuration Panel */
 .config-panel {
     background-color: var(--control-bg);
@@ -402,6 +414,12 @@ select option {
 .btn-control:hover {
     background-color: var(--btn-primary-hover);
     transform: scale(1.1);
+}
+
+.bookmark-icon {
+    width: 20px;
+    height: 20px;
+    filter: brightness(0) invert(1);
 }
 
 .play-icon,
