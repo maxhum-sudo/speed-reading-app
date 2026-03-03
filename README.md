@@ -5,7 +5,8 @@ A minimalist web-based speed reading application with AI-powered comprehension q
 ## Features
 
 ### Speed Reading
-- 📖 Paste any text and read it one word at a time
+- 📖 Paste any text or upload a PDF and read it one word at a time
+- 📄 PDF text extraction (automatically extracts text from uploaded PDFs)
 - 🎯 Fixed focal point - one letter stays centered while words adjust around it
 - ⚡ Adjustable speed: 100-1000 words per minute
 - 🎨 Three color themes: Dark, Light, and Sepia
@@ -24,7 +25,9 @@ A minimalist web-based speed reading application with AI-powered comprehension q
 ### Basic Reading
 
 1. Open `index.html` in your web browser
-2. Paste or type your text in the text area
+2. Load your text:
+   - **Option A**: Paste or type text in the text area
+   - **Option B**: Click "Upload PDF" button and select a PDF file
 3. Configure your preferences:
    - Reading speed (WPM)
    - Color theme

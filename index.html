@@ -5,13 +5,23 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Speed Reading App</title>
     <link rel="stylesheet" href="styles.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 </head>
 <body>
     <!-- Input View -->
     <div id="inputView" class="view">
         <div class="container">
             <h1>Speed Reading App</h1>
-            <p class="instructions">Paste your text below and press Start to begin reading</p>
+            <p class="instructions">Paste your text below, or upload a PDF file</p>
+            
+            <div class="file-upload-section">
+                <label for="pdfInput" class="file-upload-label">
+                    <span class="upload-icon">📄</span>
+                    <span>Upload PDF</span>
+                    <input type="file" id="pdfInput" accept=".pdf" style="display: none;">
+                </label>
+                <span id="pdfFileName" class="pdf-file-name"></span>
+            </div>
             
             <textarea id="textInput" placeholder="Paste your text here..."></textarea>
             

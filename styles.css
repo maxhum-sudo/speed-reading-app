@@ -67,8 +67,50 @@ h1 {
 
 .instructions {
     text-align: center;
-    margin-bottom: 2rem;
+    margin-bottom: 1.5rem;
     opacity: 0.8;
+}
+
+/* PDF Upload Section */
+.file-upload-section {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    margin-bottom: 1rem;
+}
+
+.file-upload-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.75rem 1.5rem;
+    background-color: var(--btn-primary);
+    color: white;
+    border-radius: 6px;
+    cursor: pointer;
+    font-weight: 600;
+    transition: all 0.3s ease;
+}
+
+.file-upload-label:hover {
+    background-color: var(--btn-primary-hover);
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(74, 144, 226, 0.3);
+}
+
+.upload-icon {
+    font-size: 1.2rem;
+}
+
+.pdf-file-name {
+    font-size: 0.9rem;
+    opacity: 0.7;
+    font-style: italic;
+    flex: 1;
+}
+
+.pdf-file-name:empty {
+    display: none;
 }
 
 #textInput {

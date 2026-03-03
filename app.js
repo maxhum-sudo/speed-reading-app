@@ -6,6 +6,8 @@ class SpeedReader {
         this.inputView = document.getElementById('inputView');
         this.readingView = document.getElementById('readingView');
         this.textInput = document.getElementById('textInput');
+        this.pdfInput = document.getElementById('pdfInput');
+        this.pdfFileName = document.getElementById('pdfFileName');
         this.startBtn = document.getElementById('startBtn');
         this.clearBtn = document.getElementById('clearBtn');
         this.wordCountDisplay = document.getElementById('wordCount');
@@ -108,6 +110,7 @@ class SpeedReader {
         this.startBtn.addEventListener('click', () => this.startReading());
         this.clearBtn.addEventListener('click', () => this.clearText());
         this.textInput.addEventListener('input', () => this.updateWordCount());
+        this.pdfInput.addEventListener('change', (e) => this.handlePdfUpload(e));
         
         // Control listeners
         this.speedSlider.addEventListener('input', (e) => this.updateSpeed(e.target.value));
@@ -159,7 +162,67 @@ class SpeedReader {
     
     clearText() {
         this.textInput.value = '';
+        this.pdfFileName.textContent = '';
+        this.pdfInput.value = '';
         this.updateWordCount();
+    }
+    
+    // PDF Handling
+    async handlePdfUpload(event) {
+        const file = event.target.files[0];
+        if (!file) return;
+        
+        if (file.type !== 'application/pdf') {
+            alert('Please upload a PDF file');
+            return;
+        }
+        
+        this.pdfFileName.textContent = `Loading: ${file.name}...`;
+        
+        try {
+            const text = await this.extractTextFromPdf(file);
+            this.textInput.value = text;
+            this.updateWordCount();
+            this.pdfFileName.textContent = `✓ ${file.name}`;
+        } catch (error) {
+            console.error('Error reading PDF:', error);
+            alert('Failed to read PDF. Please try another file.');
+            this.pdfFileName.textContent = '';
+            this.pdfInput.value = '';
+        }
+    }
+    
+    async extractTextFromPdf(file) {
+        // Set up PDF.js worker
+        if (typeof pdfjsLib === 'undefined') {
+            throw new Error('PDF.js library not loaded');
+        }
+        
+        pdfjsLib.GlobalWorkerOptions.workerSrc = 
+            'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+        
+        // Read file as array buffer
+        const arrayBuffer = await file.arrayBuffer();
+        
+        // Load PDF document
+        const pdf = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
+        
+        let fullText = '';
+        
+        // Extract text from each page
+        for (let pageNum = 1; pageNum <= pdf.numPages; pageNum++) {
+            const page = await pdf.getPage(pageNum);
+            const textContent = await page.getTextContent();
+            
+            // Combine text items from the page
+            const pageText = textContent.items
+                .map(item => item.str)
+                .join(' ');
+            
+            fullText += pageText + '\n\n';
+        }
+        
+        return fullText.trim();
     }
     
     // Theme Management
