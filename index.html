@@ -27,7 +27,7 @@
             
             <div class="input-controls">
                 <button id="startBtn" class="btn btn-primary">Start Reading</button>
-                <button id="resumeBookmarkBtn" class="btn btn-secondary hidden">Resume from Bookmark</button>
+                <button id="viewBookmarksFromInputBtn" class="btn btn-secondary hidden">View Bookmarks</button>
                 <button id="clearBtn" class="btn btn-secondary">Clear</button>
                 <span id="wordCount" class="word-count">0 words</span>
             </div>
@@ -176,6 +176,21 @@
         </div>
     </div>
 
+    <!-- Bookmarks View -->
+    <div id="bookmarksView" class="view hidden">
+        <div class="container">
+            <h1>My Bookmarks</h1>
+            <p class="instructions" id="bookmarksCount">0 bookmarks saved</p>
+            
+            <div id="bookmarksList" class="bookmarks-list"></div>
+
+            <div class="input-controls">
+                <button id="backToReadingFromBookmarks" class="btn btn-primary">Back to Reading</button>
+                <button id="clearAllBookmarksBtn" class="btn btn-secondary">Clear All Bookmarks</button>
+            </div>
+        </div>
+    </div>
+
     <!-- Reading View -->
     <div id="readingView" class="view hidden">
         <div class="reading-container">
@@ -192,9 +207,10 @@
                 <span class="pause-icon hidden">⏸</span>
             </button>
             <button id="resetBtn" class="btn btn-control" title="Reset to beginning (R)">↻</button>
-            <button id="bookmarkBtn" class="btn btn-control" title="Bookmark current position (M)">
+            <button id="bookmarkBtn" class="btn btn-control" title="Add bookmark at current position (M)">
                 <img src="bookmark-icon.png" alt="Bookmark" class="bookmark-icon">
             </button>
+            <button id="viewBookmarksBtn" class="btn btn-control" title="View all bookmarks (V)">📚</button>
             <button id="takeQuizBtn" class="btn btn-control" title="Take Quiz">📝</button>
             <button id="exitBtn" class="btn btn-control" title="Exit reading (Esc)">Exit</button>
             <div class="progress-info">

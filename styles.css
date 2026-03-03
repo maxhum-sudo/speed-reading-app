@@ -717,6 +717,95 @@ select option {
     opacity: 0.9;
 }
 
+/* Bookmarks View Styles */
+.bookmarks-list {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    margin-bottom: 2rem;
+}
+
+.bookmarks-list:empty::before {
+    content: "No bookmarks yet. Start reading and press M or click the bookmark button to save positions.";
+    display: block;
+    text-align: center;
+    padding: 3rem 2rem;
+    opacity: 0.6;
+    font-style: italic;
+}
+
+.bookmark-card {
+    background-color: var(--control-bg);
+    border: 1px solid var(--control-border);
+    border-left: 4px solid var(--btn-primary);
+    border-radius: 8px;
+    padding: 1.5rem;
+    transition: all 0.3s ease;
+    cursor: pointer;
+}
+
+.bookmark-card:hover {
+    border-left-width: 6px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+    transform: translateX(4px);
+}
+
+.bookmark-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 1rem;
+}
+
+.bookmark-position {
+    font-weight: 600;
+    font-size: 1.1rem;
+    color: var(--btn-primary);
+}
+
+.bookmark-actions {
+    display: flex;
+    gap: 0.5rem;
+}
+
+.btn-icon {
+    background: none;
+    border: none;
+    font-size: 1.2rem;
+    cursor: pointer;
+    padding: 0.25rem 0.5rem;
+    border-radius: 4px;
+    transition: all 0.3s ease;
+    color: var(--text-color);
+    opacity: 0.6;
+}
+
+.btn-icon:hover {
+    opacity: 1;
+    background-color: var(--control-border);
+}
+
+.bookmark-context {
+    font-size: 1rem;
+    line-height: 1.6;
+    margin-bottom: 0.75rem;
+    color: var(--text-color);
+}
+
+.bookmark-focal-word {
+    font-weight: 700;
+    color: var(--btn-primary);
+    background-color: var(--bg-color);
+    padding: 0.15rem 0.3rem;
+    border-radius: 3px;
+}
+
+.bookmark-timestamp {
+    font-size: 0.85rem;
+    opacity: 0.6;
+    font-style: italic;
+}
+
 /* Utility Classes */
 .hidden {
     display: none !important;
@@ -822,5 +911,19 @@ select option {
 
     .score-percentage {
         font-size: 1.5rem;
+    }
+
+    .bookmark-card {
+        padding: 1rem;
+    }
+
+    .bookmark-context {
+        font-size: 0.9rem;
+    }
+
+    .bookmark-header {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 0.5rem;
     }
 }

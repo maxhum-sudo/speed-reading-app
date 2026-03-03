@@ -9,10 +9,18 @@ class SpeedReader {
         this.pdfInput = document.getElementById('pdfInput');
         this.pdfFileName = document.getElementById('pdfFileName');
         this.startBtn = document.getElementById('startBtn');
-        this.resumeBookmarkBtn = document.getElementById('resumeBookmarkBtn');
+        this.viewBookmarksFromInputBtn = document.getElementById('viewBookmarksFromInputBtn');
         this.clearBtn = document.getElementById('clearBtn');
         this.wordCountDisplay = document.getElementById('wordCount');
         this.startWordInput = document.getElementById('startWordInput');
+        
+        // Bookmarks view elements
+        this.bookmarksView = document.getElementById('bookmarksView');
+        this.bookmarksList = document.getElementById('bookmarksList');
+        this.bookmarksCount = document.getElementById('bookmarksCount');
+        this.backToReadingFromBookmarks = document.getElementById('backToReadingFromBookmarks');
+        this.clearAllBookmarksBtn = document.getElementById('clearAllBookmarksBtn');
+        this.viewBookmarksBtn = document.getElementById('viewBookmarksBtn');
         
         // Reading display elements
         this.wordBefore = document.getElementById('wordBefore');
@@ -79,8 +87,7 @@ class SpeedReader {
         this.wpm = 300;
         this.focalPointRatio = 0.33;
         this.originalText = '';
-        this.bookmarkedPosition = null;
-        this.bookmarkedText = '';
+        this.bookmarks = [];
         
         // Quiz state
         this.quizQuestions = [];
@@ -115,10 +122,15 @@ class SpeedReader {
     initializeEventListeners() {
         // Input view listeners
         this.startBtn.addEventListener('click', () => this.startReading());
-        this.resumeBookmarkBtn.addEventListener('click', () => this.resumeFromBookmark());
+        this.viewBookmarksFromInputBtn.addEventListener('click', () => this.showBookmarksView());
         this.clearBtn.addEventListener('click', () => this.clearText());
         this.textInput.addEventListener('input', () => this.updateWordCount());
         this.pdfInput.addEventListener('change', (e) => this.handlePdfUpload(e));
+        
+        // Bookmarks view listeners
+        this.viewBookmarksBtn.addEventListener('click', () => this.showBookmarksView());
+        this.backToReadingFromBookmarks.addEventListener('click', () => this.backToReading());
+        this.clearAllBookmarksBtn.addEventListener('click', () => this.clearAllBookmarks());
         
         // Control listeners
         this.speedSlider.addEventListener('input', (e) => this.updateSpeed(e.target.value));
@@ -205,7 +217,6 @@ class SpeedReader {
         this.pdfFileName.textContent = '';
         this.pdfInput.value = '';
         this.startWordInput.value = '';
-        this.clearBookmark();
         this.updateWordCount();
     }
     
@@ -507,6 +518,11 @@ class SpeedReader {
                 e.preventDefault();
                 this.saveBookmark();
                 break;
+            case 'v':
+            case 'V':
+                e.preventDefault();
+                this.showBookmarksView();
+                break;
             case 'ArrowLeft':
                 e.preventDefault();
                 this.previousWord();
@@ -551,61 +567,245 @@ class SpeedReader {
         // Pause playback when bookmarking
         this.stopPlayback();
         
-        this.bookmarkedPosition = this.currentWordIndex;
-        this.bookmarkedText = this.originalText;
+        // Get context around current word (10 words before and after)
+        const contextRadius = 10;
+        const startIdx = Math.max(0, this.currentWordIndex - contextRadius);
+        const endIdx = Math.min(this.words.length, this.currentWordIndex + contextRadius + 1);
+        const contextWords = this.words.slice(startIdx, endIdx);
+        const focalIndexInContext = this.currentWordIndex - startIdx;
         
-        // Save to localStorage for persistence
-        localStorage.setItem('bookmark_position', this.currentWordIndex);
-        localStorage.setItem('bookmark_text', this.originalText);
+        // Create bookmark object
+        const bookmark = {
+            id: Date.now(),
+            position: this.currentWordIndex,
+            word: this.words[this.currentWordIndex],
+            context: contextWords,
+            focalIndexInContext: focalIndexInContext,
+            timestamp: new Date().toLocaleString(),
+            textHash: this.hashText(this.originalText)
+        };
+        
+        // Check if bookmark at this position already exists
+        const existingIndex = this.bookmarks.findIndex(b => b.position === this.currentWordIndex);
+        if (existingIndex !== -1) {
+            // Don't add duplicate, just show feedback
+            this.showBookmarkFeedback(false);
+            return;
+        }
+        
+        // Add to bookmarks array
+        this.bookmarks.push(bookmark);
+        
+        // Sort by position
+        this.bookmarks.sort((a, b) => a.position - b.position);
+        
+        // Save to localStorage
+        this.saveBookmarksToStorage();
         
         // Show visual feedback
+        this.showBookmarkFeedback(true);
+        
+        // Update button visibility
+        this.updateBookmarksButton();
+    }
+    
+    showBookmarkFeedback(success) {
         this.bookmarkBtn.style.transform = 'scale(1.3)';
+        if (!success) {
+            this.bookmarkBtn.style.opacity = '0.5';
+        }
         setTimeout(() => {
             this.bookmarkBtn.style.transform = 'scale(1)';
+            this.bookmarkBtn.style.opacity = '1';
         }, 200);
-        
-        // Update resume button visibility
-        this.updateResumeButton();
+    }
+    
+    hashText(text) {
+        // Simple hash for text comparison
+        let hash = 0;
+        for (let i = 0; i < text.length; i++) {
+            const char = text.charCodeAt(i);
+            hash = ((hash << 5) - hash) + char;
+            hash = hash & hash;
+        }
+        return hash.toString();
     }
     
     loadBookmark() {
-        const position = localStorage.getItem('bookmark_position');
-        const text = localStorage.getItem('bookmark_text');
-        
-        if (position !== null && text) {
-            this.bookmarkedPosition = parseInt(position);
-            this.bookmarkedText = text;
-            this.updateResumeButton();
+        const savedBookmarks = localStorage.getItem('bookmarks');
+        if (savedBookmarks) {
+            try {
+                this.bookmarks = JSON.parse(savedBookmarks);
+                this.updateBookmarksButton();
+            } catch (e) {
+                console.error('Error loading bookmarks:', e);
+                this.bookmarks = [];
+            }
         }
     }
     
-    updateResumeButton() {
-        if (this.bookmarkedPosition !== null && this.bookmarkedText) {
-            this.resumeBookmarkBtn.classList.remove('hidden');
-            const wordNum = this.bookmarkedPosition + 1;
-            this.resumeBookmarkBtn.textContent = `Resume from Bookmark (Word ${wordNum})`;
+    saveBookmarksToStorage() {
+        localStorage.setItem('bookmarks', JSON.stringify(this.bookmarks));
+    }
+    
+    updateBookmarksButton() {
+        if (this.bookmarks.length > 0) {
+            this.viewBookmarksFromInputBtn.classList.remove('hidden');
+            this.viewBookmarksFromInputBtn.textContent = `View Bookmarks (${this.bookmarks.length})`;
         } else {
-            this.resumeBookmarkBtn.classList.add('hidden');
+            this.viewBookmarksFromInputBtn.classList.add('hidden');
         }
     }
     
-    resumeFromBookmark() {
-        if (!this.bookmarkedText || this.bookmarkedPosition === null) return;
+    showBookmarksView() {
+        // Pause if currently playing
+        this.stopPlayback();
         
-        // Load the bookmarked text
-        this.textInput.value = this.bookmarkedText;
-        this.updateWordCount();
+        // Hide current view
+        this.inputView.classList.add('hidden');
+        this.readingView.classList.add('hidden');
         
-        // Start reading from bookmarked position
-        this.startReading(this.bookmarkedPosition);
+        // Show bookmarks view
+        this.bookmarksView.classList.remove('hidden');
+        
+        // Render bookmarks
+        this.renderBookmarks();
     }
     
-    clearBookmark() {
-        this.bookmarkedPosition = null;
-        this.bookmarkedText = '';
-        localStorage.removeItem('bookmark_position');
-        localStorage.removeItem('bookmark_text');
-        this.updateResumeButton();
+    renderBookmarks() {
+        this.bookmarksCount.textContent = `${this.bookmarks.length} bookmark${this.bookmarks.length !== 1 ? 's' : ''} saved`;
+        this.bookmarksList.innerHTML = '';
+        
+        if (this.bookmarks.length === 0) {
+            return;
+        }
+        
+        // Filter bookmarks that match current text (if we have one)
+        const currentHash = this.originalText ? this.hashText(this.originalText) : null;
+        
+        this.bookmarks.forEach(bookmark => {
+            const card = document.createElement('div');
+            card.className = 'bookmark-card';
+            
+            // Build context string with focal word highlighted
+            let contextHTML = '';
+            bookmark.context.forEach((word, idx) => {
+                if (idx === bookmark.focalIndexInContext) {
+                    contextHTML += `<span class="bookmark-focal-word">${word}</span> `;
+                } else {
+                    contextHTML += `${word} `;
+                }
+            });
+            
+            const isCurrentText = currentHash && bookmark.textHash === currentHash;
+            
+            card.innerHTML = `
+                <div class="bookmark-header">
+                    <span class="bookmark-position">Word ${bookmark.position + 1}</span>
+                    <div class="bookmark-actions">
+                        <button class="btn-icon" title="Copy quote" data-action="copy" data-id="${bookmark.id}">📋</button>
+                        <button class="btn-icon" title="Delete bookmark" data-action="delete" data-id="${bookmark.id}">🗑️</button>
+                    </div>
+                </div>
+                <div class="bookmark-context">${contextHTML}</div>
+                <div class="bookmark-timestamp">${bookmark.timestamp}${!isCurrentText ? ' (different text)' : ''}</div>
+            `;
+            
+            // Click card to jump to bookmark (only if it's for current text)
+            if (isCurrentText) {
+                card.style.cursor = 'pointer';
+                card.addEventListener('click', (e) => {
+                    if (!e.target.closest('.bookmark-actions')) {
+                        this.jumpToBookmark(bookmark.id);
+                    }
+                });
+            } else {
+                card.style.cursor = 'default';
+                card.style.opacity = '0.6';
+            }
+            
+            // Button actions
+            const copyBtn = card.querySelector('[data-action="copy"]');
+            const deleteBtn = card.querySelector('[data-action="delete"]');
+            
+            copyBtn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                this.copyBookmarkText(bookmark);
+            });
+            
+            deleteBtn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                this.deleteBookmark(bookmark.id);
+            });
+            
+            this.bookmarksList.appendChild(card);
+        });
+    }
+    
+    jumpToBookmark(bookmarkId) {
+        const bookmark = this.bookmarks.find(b => b.id === bookmarkId);
+        if (!bookmark) return;
+        
+        // Check if this bookmark is for the current text
+        const currentHash = this.originalText ? this.hashText(this.originalText) : null;
+        if (bookmark.textHash !== currentHash) {
+            alert('This bookmark is for a different text. Please load that text first.');
+            return;
+        }
+        
+        // Hide bookmarks view, show reading view
+        this.bookmarksView.classList.add('hidden');
+        this.readingView.classList.remove('hidden');
+        
+        // Jump to bookmarked position
+        this.currentWordIndex = bookmark.position;
+        this.displayWord(this.words[this.currentWordIndex]);
+    }
+    
+    copyBookmarkText(bookmark) {
+        const text = bookmark.context.join(' ');
+        
+        navigator.clipboard.writeText(text).then(() => {
+            // Show feedback
+            const copyBtn = this.bookmarksList.querySelector(`[data-action="copy"][data-id="${bookmark.id}"]`);
+            const originalText = copyBtn.textContent;
+            copyBtn.textContent = '✓';
+            setTimeout(() => {
+                copyBtn.textContent = originalText;
+            }, 1000);
+        }).catch(err => {
+            console.error('Failed to copy:', err);
+            alert('Failed to copy to clipboard');
+        });
+    }
+    
+    deleteBookmark(bookmarkId) {
+        this.bookmarks = this.bookmarks.filter(b => b.id !== bookmarkId);
+        this.saveBookmarksToStorage();
+        this.renderBookmarks();
+        this.updateBookmarksButton();
+    }
+    
+    clearAllBookmarks() {
+        if (this.bookmarks.length === 0) return;
+        
+        if (confirm('Delete all bookmarks? This cannot be undone.')) {
+            this.bookmarks = [];
+            this.saveBookmarksToStorage();
+            this.renderBookmarks();
+            this.updateBookmarksButton();
+        }
+    }
+    
+    backToReading() {
+        this.bookmarksView.classList.add('hidden');
+        
+        // Go back to reading view if we have words loaded, otherwise input view
+        if (this.words.length > 0) {
+            this.readingView.classList.remove('hidden');
+        } else {
+            this.inputView.classList.remove('hidden');
+        }
     }
     
     jumpToWord() {
