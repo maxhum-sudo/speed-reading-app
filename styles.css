@@ -148,10 +148,24 @@ h1 {
     flex-wrap: wrap;
 }
 
-.word-count {
+.word-stats {
     margin-left: auto;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 0.25rem;
+}
+
+.word-count {
     font-weight: 500;
     opacity: 0.7;
+}
+
+.cursor-position {
+    font-size: 0.9rem;
+    font-weight: 500;
+    opacity: 0.6;
+    font-family: monospace;
 }
 
 /* Start Position Section */
@@ -834,9 +848,9 @@ select option {
         align-items: stretch;
     }
 
-    .word-count {
+    .word-stats {
         margin-left: 0;
-        text-align: center;
+        align-items: center;
     }
 
     .start-position-section {

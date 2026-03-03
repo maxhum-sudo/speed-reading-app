@@ -12,6 +12,7 @@ class SpeedReader {
         this.viewBookmarksFromInputBtn = document.getElementById('viewBookmarksFromInputBtn');
         this.clearBtn = document.getElementById('clearBtn');
         this.wordCountDisplay = document.getElementById('wordCount');
+        this.cursorPositionDisplay = document.getElementById('cursorPosition');
         this.startWordInput = document.getElementById('startWordInput');
         
         // Bookmarks view elements
@@ -104,6 +105,7 @@ class SpeedReader {
         // Initialize
         this.initializeEventListeners();
         this.updateWordCount();
+        this.updateCursorPosition();
         this.applyTheme();
     }
     
@@ -124,7 +126,13 @@ class SpeedReader {
         this.startBtn.addEventListener('click', () => this.startReading());
         this.viewBookmarksFromInputBtn.addEventListener('click', () => this.showBookmarksView());
         this.clearBtn.addEventListener('click', () => this.clearText());
-        this.textInput.addEventListener('input', () => this.updateWordCount());
+        this.textInput.addEventListener('input', () => {
+            this.updateWordCount();
+            this.updateCursorPosition();
+        });
+        this.textInput.addEventListener('click', () => this.updateCursorPosition());
+        this.textInput.addEventListener('keyup', () => this.updateCursorPosition());
+        this.textInput.addEventListener('select', () => this.updateCursorPosition());
         this.pdfInput.addEventListener('change', (e) => this.handlePdfUpload(e));
         
         // Bookmarks view listeners
@@ -210,6 +218,17 @@ class SpeedReader {
         const wordCount = text ? this.parseText(text).length : 0;
         this.wordCountDisplay.textContent = `${wordCount} word${wordCount !== 1 ? 's' : ''}`;
         this.startBtn.disabled = wordCount === 0;
+    }
+    
+    updateCursorPosition() {
+        const cursorPos = this.textInput.selectionStart;
+        const textBeforeCursor = this.textInput.value.substring(0, cursorPos);
+        
+        // Count words before cursor
+        const wordsBeforeCursor = textBeforeCursor.trim() ? this.parseText(textBeforeCursor).length : 0;
+        const wordNumber = wordsBeforeCursor + 1;
+        
+        this.cursorPositionDisplay.textContent = `Cursor at word: ${wordNumber}`;
     }
     
     clearText() {
@@ -563,16 +582,111 @@ class SpeedReader {
     
     // Bookmark Methods
     
+    getBookmarkContext(wordIndex) {
+        // Find sentences in the text
+        const sentences = this.findSentences();
+        
+        // Find which sentence contains the current word
+        let currentSentenceIdx = -1;
+        let wordCount = 0;
+        
+        for (let i = 0; i < sentences.length; i++) {
+            const sentenceWords = this.parseText(sentences[i]);
+            if (wordIndex < wordCount + sentenceWords.length) {
+                currentSentenceIdx = i;
+                break;
+            }
+            wordCount += sentenceWords.length;
+        }
+        
+        if (currentSentenceIdx === -1) {
+            currentSentenceIdx = sentences.length - 1;
+        }
+        
+        // Get 2 sentences before and after (up to 100 words in each direction)
+        let beforeSentences = [];
+        let afterSentences = [];
+        
+        // Collect sentences before
+        for (let i = currentSentenceIdx - 1; i >= Math.max(0, currentSentenceIdx - 2); i--) {
+            beforeSentences.unshift(sentences[i]);
+        }
+        
+        // Collect sentences after
+        for (let i = currentSentenceIdx + 1; i <= Math.min(sentences.length - 1, currentSentenceIdx + 2); i++) {
+            afterSentences.push(sentences[i]);
+        }
+        
+        // Current sentence
+        const currentSentence = sentences[currentSentenceIdx];
+        
+        // Combine and limit to 100 words in each direction
+        let beforeText = beforeSentences.join(' ');
+        let beforeWords = this.parseText(beforeText);
+        if (beforeWords.length > 100) {
+            beforeWords = beforeWords.slice(-100);
+            beforeText = beforeWords.join(' ');
+        }
+        
+        let afterText = afterSentences.join(' ');
+        let afterWords = this.parseText(afterText);
+        if (afterWords.length > 100) {
+            afterWords = afterWords.slice(0, 100);
+            afterText = afterWords.join(' ');
+        }
+        
+        // Combine full context
+        const fullContextText = [beforeText, currentSentence, afterText]
+            .filter(s => s)
+            .join(' ');
+        
+        const contextWords = this.parseText(fullContextText);
+        
+        // Calculate focal word position in context
+        const beforeWordCount = beforeWords.length;
+        const currentSentenceWords = this.parseText(currentSentence);
+        
+        // Position within current sentence
+        wordCount = 0;
+        for (let i = 0; i <= currentSentenceIdx; i++) {
+            if (i === currentSentenceIdx) {
+                break;
+            }
+            wordCount += this.parseText(sentences[i]).length;
+        }
+        
+        const positionInSentence = wordIndex - wordCount;
+        const focalIndexInContext = beforeWordCount + positionInSentence;
+        
+        // Calculate start index in original words array
+        const startIdx = Math.max(0, wordIndex - beforeWordCount - positionInSentence);
+        
+        return {
+            contextWords,
+            focalIndexInContext: Math.min(focalIndexInContext, contextWords.length - 1),
+            startIdx
+        };
+    }
+    
+    findSentences() {
+        // Split text into sentences using common sentence endings
+        const text = this.originalText;
+        const sentenceRegex = /[^.!?]+[.!?]+/g;
+        const sentences = text.match(sentenceRegex) || [text];
+        
+        return sentences.map(s => s.trim()).filter(s => s.length > 0);
+    }
+    
     saveBookmark() {
         // Pause playback when bookmarking
         this.stopPlayback();
         
-        // Get context around current word (10 words before and after)
-        const contextRadius = 10;
-        const startIdx = Math.max(0, this.currentWordIndex - contextRadius);
-        const endIdx = Math.min(this.words.length, this.currentWordIndex + contextRadius + 1);
-        const contextWords = this.words.slice(startIdx, endIdx);
-        const focalIndexInContext = this.currentWordIndex - startIdx;
+        // Get context with sentence awareness (2 sentences before and after, up to 100 words each direction)
+        const { contextWords, focalIndexInContext, startIdx } = this.getBookmarkContext(this.currentWordIndex);
+        
+        if (contextWords.length === 0) {
+            return;
+        }
         
         // Create bookmark object
         const bookmark = {
