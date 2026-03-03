@@ -885,9 +885,22 @@ class SpeedReader {
     }
     
     showBookmarkInText(bookmark) {
+        // Get the text - try bookmark first, then current originalText
+        let text = bookmark.originalText;
+        
+        if (!text) {
+            // Fallback to current originalText if bookmark doesn't have it
+            if (this.originalText) {
+                text = this.originalText;
+            } else {
+                alert('Cannot show bookmark in text: original text is not available. Please reload your text.');
+                return;
+            }
+        }
+        
         // Load the text into the textarea
-        const text = bookmark.originalText || this.originalText;
         this.textInput.value = text;
+        this.originalText = text;
         this.updateWordCount();
         this.updateCursorPosition();
         
