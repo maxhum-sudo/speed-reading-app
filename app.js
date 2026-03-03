@@ -23,8 +23,8 @@ class SpeedReader {
         // Control elements
         this.speedSlider = document.getElementById('speedSlider');
         this.speedValue = document.getElementById('speedValue');
-        this.focalPointSelect = document.getElementById('focalPointSelect');
-        this.themeSelect = document.getElementById('themeSelect');
+        this.focalPointButtons = document.querySelectorAll('[data-focal]');
+        this.themeButtons = document.querySelectorAll('[data-theme]');
         
         // Reading control elements
         this.backFiveSecondsBtn = document.getElementById('backFiveSecondsBtn');
@@ -122,8 +122,24 @@ class SpeedReader {
         
         // Control listeners
         this.speedSlider.addEventListener('input', (e) => this.updateSpeed(e.target.value));
-        this.focalPointSelect.addEventListener('change', (e) => this.updateFocalPoint(e.target.value));
-        this.themeSelect.addEventListener('change', (e) => this.updateTheme(e.target.value));
+        
+        // Focal point button listeners
+        this.focalPointButtons.forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                const value = e.target.dataset.focal;
+                this.updateFocalPoint(value);
+                this.setActiveButton(this.focalPointButtons, e.target);
+            });
+        });
+        
+        // Theme button listeners
+        this.themeButtons.forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                const theme = e.target.dataset.theme;
+                this.updateTheme(theme);
+                this.setActiveButton(this.themeButtons, e.target);
+            });
+        });
         
         // Reading control listeners
         this.backFiveSecondsBtn.addEventListener('click', () => this.backFiveSeconds());
@@ -251,14 +267,22 @@ class SpeedReader {
         return fullText.trim();
     }
     
+    // Button Group Management
+    setActiveButton(buttons, activeButton) {
+        buttons.forEach(btn => btn.classList.remove('active'));
+        activeButton.classList.add('active');
+    }
+    
     // Theme Management
     applyTheme() {
-        const theme = this.themeSelect.value;
+        // Find the active theme button
+        const activeThemeBtn = document.querySelector('[data-theme].active');
+        const theme = activeThemeBtn ? activeThemeBtn.dataset.theme : 'sepia';
         document.body.className = `theme-${theme}`;
     }
     
     updateTheme(theme) {
-        this.applyTheme();
+        document.body.className = `theme-${theme}`;
     }
     
     // Speed Control
