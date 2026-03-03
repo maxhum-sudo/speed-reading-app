@@ -696,7 +696,8 @@ class SpeedReader {
             context: contextWords,
             focalIndexInContext: focalIndexInContext,
             timestamp: new Date().toLocaleString(),
-            textHash: this.hashText(this.originalText)
+            textHash: this.hashText(this.originalText),
+            originalText: this.originalText
         };
         
         // Check if bookmark at this position already exists
@@ -817,6 +818,7 @@ class SpeedReader {
                 <div class="bookmark-header">
                     <span class="bookmark-position">Word ${bookmark.position + 1}</span>
                     <div class="bookmark-actions">
+                        <button class="btn-icon" title="Show in text" data-action="show" data-id="${bookmark.id}">📍</button>
                         <button class="btn-icon" title="Copy quote" data-action="copy" data-id="${bookmark.id}">📋</button>
                         <button class="btn-icon" title="Delete bookmark" data-action="delete" data-id="${bookmark.id}">🗑️</button>
                     </div>
@@ -839,8 +841,14 @@ class SpeedReader {
             }
             
             // Button actions
+            const showBtn = card.querySelector('[data-action="show"]');
             const copyBtn = card.querySelector('[data-action="copy"]');
             const deleteBtn = card.querySelector('[data-action="delete"]');
+            
+            showBtn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                this.showBookmarkInText(bookmark);
+            });
             
             copyBtn.addEventListener('click', (e) => {
                 e.stopPropagation();
@@ -874,6 +882,55 @@ class SpeedReader {
         // Jump to bookmarked position
         this.currentWordIndex = bookmark.position;
         this.displayWord(this.words[this.currentWordIndex]);
+    }
+    
+    showBookmarkInText(bookmark) {
+        // Load the text into the textarea
+        const text = bookmark.originalText || this.originalText;
+        this.textInput.value = text;
+        this.updateWordCount();
+        this.updateCursorPosition();
+        
+        // Switch to input view
+        this.bookmarksView.classList.add('hidden');
+        this.inputView.classList.remove('hidden');
+        
+        // Use a more robust method to find the word position
+        setTimeout(() => {
+            const words = this.parseText(text);
+            
+            if (bookmark.position >= words.length) {
+                return;
+            }
+            
+            const targetWord = words[bookmark.position];
+            let charPosition = 0;
+            let currentWordIndex = 0;
+            
+            // Iterate through text to find each word's character position
+            const wordRegex = /\S+/g;
+            let match;
+            
+            while ((match = wordRegex.exec(text)) !== null) {
+                if (currentWordIndex === bookmark.position) {
+                    charPosition = match.index;
+                    const wordEnd = charPosition + match[0].length;
+                    
+                    // Set focus and selection to highlight the word
+                    this.textInput.focus();
+                    this.textInput.setSelectionRange(charPosition, wordEnd);
+                    
+                    // Calculate scroll position to center the selection
+                    const lines = text.substring(0, charPosition).split('\n').length;
+                    const lineHeight = 24;
+                    const scrollPosition = (lines * lineHeight) - (this.textInput.clientHeight / 2);
+                    this.textInput.scrollTop = Math.max(0, scrollPosition);
+                    
+                    break;
+                }
+                currentWordIndex++;
+            }
+        }, 100);
     }
     
     copyBookmarkText(bookmark) {
