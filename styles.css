@@ -755,13 +755,8 @@ select option {
     border-radius: 8px;
     padding: 1.5rem;
     transition: all 0.3s ease;
-    cursor: pointer;
-}
-
-.bookmark-card:hover {
-    border-left-width: 6px;
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
-    transform: translateX(4px);
+    user-select: text;
+    cursor: default;
 }
 
 .bookmark-header {
@@ -775,6 +770,20 @@ select option {
     font-weight: 600;
     font-size: 1.1rem;
     color: var(--btn-primary);
+    user-select: none;
+    transition: all 0.3s ease;
+}
+
+.bookmark-position.clickable {
+    cursor: pointer;
+    text-decoration: underline;
+    text-decoration-style: dotted;
+}
+
+.bookmark-position.clickable:hover {
+    color: var(--btn-primary-hover);
+    text-decoration-style: solid;
+    transform: scale(1.05);
 }
 
 .bookmark-actions {
@@ -804,6 +813,8 @@ select option {
     line-height: 1.6;
     margin-bottom: 0.75rem;
     color: var(--text-color);
+    user-select: text;
+    cursor: text;
 }
 
 .bookmark-focal-word {

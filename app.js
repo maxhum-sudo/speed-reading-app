@@ -827,23 +827,28 @@ class SpeedReader {
                 <div class="bookmark-timestamp">${bookmark.timestamp}${!isCurrentText ? ' (different text)' : ''}</div>
             `;
             
-            // Click card to jump to bookmark (only if it's for current text)
-            if (isCurrentText) {
-                card.style.cursor = 'pointer';
-                card.addEventListener('click', (e) => {
-                    if (!e.target.closest('.bookmark-actions')) {
-                        this.jumpToBookmark(bookmark.id);
-                    }
-                });
-            } else {
-                card.style.cursor = 'default';
+            // Make card selectable (not clickable)
+            card.style.cursor = 'default';
+            card.style.userSelect = 'text';
+            
+            if (!isCurrentText) {
                 card.style.opacity = '0.6';
             }
             
             // Button actions
+            const positionElement = card.querySelector('.bookmark-position');
             const showBtn = card.querySelector('[data-action="show"]');
             const copyBtn = card.querySelector('[data-action="copy"]');
             const deleteBtn = card.querySelector('[data-action="delete"]');
+            
+            // Only the word number is clickable to jump to reading
+            if (isCurrentText) {
+                positionElement.classList.add('clickable');
+                positionElement.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    this.jumpToBookmark(bookmark.id);
+                });
+            }
             
             showBtn.addEventListener('click', (e) => {
                 e.stopPropagation();
