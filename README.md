@@ -45,7 +45,7 @@ A minimalist web-based speed reading application with AI-powered comprehension q
    - **Escape**: Exit reading mode
    - **Arrow Left**: Go back one word (when paused)
    - **Arrow Right**: Go forward one word (when paused)
-7. Use the "Jump to word" panel (top-right) to jump to any word number during reading
+7. Jump to any word by clicking the word number in the bottom control bar, typing a new number, and pressing Enter
 
 ### Bookmarking
 

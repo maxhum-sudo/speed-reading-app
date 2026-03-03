@@ -33,11 +33,10 @@ class SpeedReader {
         this.bookmarkBtn = document.getElementById('bookmarkBtn');
         this.takeQuizBtn = document.getElementById('takeQuizBtn');
         this.exitBtn = document.getElementById('exitBtn');
-        this.progressText = document.getElementById('progressText');
+        this.currentWordInput = document.getElementById('currentWordInput');
+        this.totalWordsDisplay = document.getElementById('totalWordsDisplay');
         this.playIcon = document.querySelector('.play-icon');
         this.pauseIcon = document.querySelector('.pause-icon');
-        this.jumpToWordInput = document.getElementById('jumpToWordInput');
-        this.jumpToWordBtn = document.getElementById('jumpToWordBtn');
         
         // Quiz views and elements
         this.quizSetupView = document.getElementById('quizSetupView');
@@ -133,14 +132,18 @@ class SpeedReader {
         this.bookmarkBtn.addEventListener('click', () => this.saveBookmark());
         this.takeQuizBtn.addEventListener('click', () => this.showQuizSetup());
         this.exitBtn.addEventListener('click', () => this.exitReading());
-        this.jumpToWordBtn.addEventListener('click', () => this.jumpToWord());
         
-        // Allow Enter key to submit jump to word
-        this.jumpToWordInput.addEventListener('keydown', (e) => {
+        // Allow Enter key to jump to word
+        this.currentWordInput.addEventListener('keydown', (e) => {
             if (e.key === 'Enter') {
                 e.preventDefault();
                 this.jumpToWord();
             }
+        });
+        
+        // Update word index when user changes the input
+        this.currentWordInput.addEventListener('blur', () => {
+            this.jumpToWord();
         });
         
         // Quiz setup listeners
@@ -331,7 +334,12 @@ class SpeedReader {
     }
     
     updateProgress() {
-        this.progressText.textContent = `${this.currentWordIndex + 1} / ${this.words.length}`;
+        const currentWord = this.currentWordIndex + 1;
+        this.currentWordInput.value = currentWord;
+        this.totalWordsDisplay.textContent = this.words.length;
+        
+        // Update max attribute for validation
+        this.currentWordInput.max = this.words.length;
     }
     
     // Playback Control
@@ -362,9 +370,6 @@ class SpeedReader {
         // Switch to reading view
         this.inputView.classList.add('hidden');
         this.readingView.classList.remove('hidden');
-        
-        // Clear jump input
-        this.jumpToWordInput.value = '';
         
         // Display starting word and start playback
         this.displayWord(this.words[this.currentWordIndex]);
@@ -577,20 +582,23 @@ class SpeedReader {
     }
     
     jumpToWord() {
-        const wordNumber = parseInt(this.jumpToWordInput.value);
+        const wordNumber = parseInt(this.currentWordInput.value);
         
         if (isNaN(wordNumber) || wordNumber < 1 || wordNumber > this.words.length) {
-            this.jumpToWordInput.value = '';
+            // Reset to current position if invalid
+            this.updateProgress();
             return;
         }
         
         // Convert to 0-indexed
         const wordIndex = wordNumber - 1;
         
-        this.stopPlayback();
-        this.currentWordIndex = wordIndex;
-        this.displayWord(this.words[this.currentWordIndex]);
-        this.jumpToWordInput.value = '';
+        // Only jump if it's different from current position
+        if (wordIndex !== this.currentWordIndex) {
+            this.stopPlayback();
+            this.currentWordIndex = wordIndex;
+            this.displayWord(this.words[this.currentWordIndex]);
+        }
     }
     
     // Quiz Methods

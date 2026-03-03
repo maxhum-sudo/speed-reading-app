@@ -186,25 +186,20 @@
 
         <!-- Reading Controls -->
         <div class="reading-controls">
-            <button id="backFiveSecondsBtn" class="btn btn-control" title="Go back 5 seconds">⏪</button>
-            <button id="playPauseBtn" class="btn btn-control">
+            <button id="backFiveSecondsBtn" class="btn btn-control" title="Go back 5 seconds (B)">⏪</button>
+            <button id="playPauseBtn" class="btn btn-control" title="Play / Pause (Space)">
                 <span class="play-icon">▶</span>
                 <span class="pause-icon hidden">⏸</span>
             </button>
-            <button id="resetBtn" class="btn btn-control">↻</button>
-            <button id="bookmarkBtn" class="btn btn-control" title="Bookmark current position">🔖</button>
+            <button id="resetBtn" class="btn btn-control" title="Reset to beginning (R)">↻</button>
+            <button id="bookmarkBtn" class="btn btn-control" title="Bookmark current position (M)">📌</button>
             <button id="takeQuizBtn" class="btn btn-control" title="Take Quiz">📝</button>
-            <button id="exitBtn" class="btn btn-control">Exit</button>
+            <button id="exitBtn" class="btn btn-control" title="Exit reading (Esc)">Exit</button>
             <div class="progress-info">
-                <span id="progressText">0 / 0</span>
+                <input type="number" id="currentWordInput" min="1" title="Jump to word number (press Enter)">
+                <span class="progress-divider">/</span>
+                <span id="totalWordsDisplay">0</span>
             </div>
-        </div>
-        
-        <!-- Jump to Word Panel -->
-        <div class="jump-panel">
-            <label for="jumpToWordInput">Jump to word:</label>
-            <input type="number" id="jumpToWordInput" min="1" placeholder="Word #">
-            <button id="jumpToWordBtn" class="btn btn-small">Go</button>
         </div>
     </div>
 
