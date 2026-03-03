@@ -24,6 +24,8 @@ body.theme-sepia {
     --text-color: #3d2817;
     --control-bg: #ede0ca;
     --control-border: #d4c4a8;
+    --btn-primary: #6d4c2a;
+    --btn-primary-hover: #5d3a1a;
 }
 
 /* Reset and Base Styles */
